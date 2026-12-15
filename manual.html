@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>使い方 ― 影の二乗平均ラボ</title>
+<style>
+body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f7f3ea;color:#263238}
+main{max-width:760px;margin:auto;padding:20px;line-height:1.9;font-size:17px}
+h1{color:#1d3557;font-size:26px}
+.v{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+sup{font-size:.62em}
+.card{background:#fff;border-radius:16px;padding:18px;margin:16px 0;box-shadow:0 2px 10px #0001}
+a{color:#1565c0}
+</style>
+</head>
+<body>
+<main>
+<h1>影の二乗平均ラボ ― 使い方</h1>
+<div class="card">
+<h2>遊び方</h2>
+<ol>
+<li>図を指（またはマウス）でなぞると、光の向きが変わり、影の長さが変わります。斜辺 <span class="v">c</span> の影は、2辺 <span class="v">a</span>・<span class="v">b</span> の影の和になっていることを確かめましょう。</li>
+<li>「ランダムに1000回試す」を押すと、向きをランダムに1000回選んで影の二乗の平均を計算します。何度か押すと平均が理論値に近づき、交差項の平均は0に近づきます。</li>
+<li>「光の向きを回す」で、向きを少しずつ回しながら平均をためることもできます。</li>
+<li>「辺の長さを変える」を開くと、辺 <span class="v">a</span>・<span class="v">b</span> の長さを変えられます。どの辺比でも同じことが成り立ちます。</li>
+<li>「証明の4ステップを読む」で、なぜこれが <span class="v">a</span><sup>2</sup> + <span class="v">b</span><sup>2</sup> = <span class="v">c</span><sup>2</sup> の証明になるのかを順に読めます。</li>
+</ol>
+</div>
+<div class="card">
+<h2>先生・保護者の方へ</h2>
+<p>比例定数 <span class="v">k</span> の値を求めないことが、循環論法を避ける鍵です。影の二乗平均が長さの二乗に比例することは回転対称性から分かり、交差項が消えることは鏡映対称性から分かります。実験はその仕組みを目で確かめるためのものです。</p>
+<p>材料（平均射影・ランダム射影）は積分幾何学・確率論で既知で、本質は内積を確率的に構成する証明です。「未発見の証明」とは主張しません。</p>
+</div>
+<p><a href="index.html">ラボにもどる</a></p>
+<p>不具合が出るかもしれません。実際にご使用の際に不具合がありましたらコメント欄からお知らせください。</p>
+</main>
+</body>
+</html>

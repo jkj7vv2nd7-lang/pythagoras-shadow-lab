@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>影の二乗平均ラボ ― 三平方の定理</title>
+<meta name="description" content="ランダムな方向への影の二乗平均で三平方の定理 a²+b²=c² を見る実験アプリ。光の向きを回し、影の平均を確かめられます。">
+<meta name="theme-color" content="#1d3557">
+<meta property="og:title" content="影の二乗平均ラボ ― 三平方の定理">
+<meta property="og:description" content="断ち合わせではなく、ランダムな方向への影で a²+b²=c² を見る実験。">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://jkj7vv2nd7-lang.github.io/pythagoras-shadow-lab/og.jpg">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{font-family:"Hiragino Sans","Noto Sans JP",sans-serif;margin:0;background:#f7f3ea;color:#263238}
+main{max-width:860px;margin:auto;padding:16px}
+h1{font-size:26px;margin:8px 0;color:#1d3557}
+.sub{color:#455a64;line-height:1.7;margin:4px 0 8px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 2px 10px #0001}
+canvas{width:100%;height:auto;display:block;background:#fffdf7;border-radius:12px;touch-action:none;cursor:grab}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+button{font-size:17px;padding:13px 20px;border:0;border-radius:999px;background:#1565c0;color:#fff;cursor:pointer;min-height:48px}
+button.alt{background:#eceff1;color:#263238}
+button:active{transform:scale(.98)}
+label{font-size:16px}
+input[type=range]{width:150px;vertical-align:middle;height:32px}
+.big{font-size:20px;line-height:1.9}
+.v{font-family:"Times New Roman",Georgia,serif;font-style:italic}
+sup{font-size:.62em}
+.bar{height:22px;border-radius:6px;margin:5px 0 12px;transition:width .3s;min-width:2px}
+.ba{background:#ef5350}.bb{background:#42a5f5}.bc{background:#66bb6a}.bx{background:#ab47bc}
+ol{line-height:2;font-size:17px;padding-left:1.4em}
+.note{background:#fff8e1;border-left:5px solid #ffb300;padding:12px 16px;line-height:1.8;border-radius:0 10px 10px 0}
+#guide{background:#1d3557;color:#fff;border-radius:14px;padding:13px 16px;font-size:18px;line-height:1.6;margin:12px 0}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 #ffb300cc}50%{box-shadow:0 0 0 10px #ffb30000}}
+.pulse{animation:pulse 1.4s ease-in-out infinite}
+details{margin:10px 0}
+summary{font-size:17px;padding:12px 6px;cursor:pointer;color:#1d3557;font-weight:bold;min-height:48px}
+#panel{display:none;position:fixed;inset:0;background:#0008;z-index:50;overflow:auto;padding:18px}
+#panel .inner{background:#fff;border-radius:18px;max-width:760px;margin:24px auto;padding:22px;line-height:1.9;font-size:17px}
+body.panel-open #appui{visibility:hidden}
+footer{color:#607d8b;font-size:14px;line-height:1.8;padding:8px 4px 28px}
+footer a{color:#1565c0}
+.eq{font-family:"Times New Roman",Georgia,serif;font-size:24px;text-align:center;margin:10px 0}
+.eq .v{font-style:italic}
+</style>
+</head>
+<body>
+<main>
+<h1>影の二乗平均ラボ</h1>
+<p class="sub">三平方の定理を、断ち合わせではなく「ランダムな方向への影」で見る実験です。</p>
+<div class="eq"><span class="v">a</span><sup>2</sup> + <span class="v">b</span><sup>2</sup> = <span class="v">c</span><sup>2</sup></div>
+<div id="guide">まず、図を指でなぞって光の向きを回してみましょう。</div>
+
+<div id="appui">
+<div class="card">
+<canvas id="cv" width="800" height="520" aria-label="直角三角形と影の図。ドラッグで光の向きが変わります"></canvas>
+<div class="row">
+<button id="rand" class="pulse">ランダムに1000回試す</button>
+<button id="spin" class="alt">光の向きを回す</button>
+<button id="reset" class="alt">平均をリセット</button>
+</div>
+<p class="big" id="now"></p>
+<details id="settings">
+<summary>辺の長さを変える</summary>
+<div class="row">
+<label>辺 <span class="v">a</span> <input id="sa" type="range" min="1" max="6" step="0.5" value="3"> <b id="va">3</b></label>
+<label>辺 <span class="v">b</span> <input id="sb" type="range" min="1" max="6" step="0.5" value="4"> <b id="vb">4</b></label>
+</div>
+<p>辺を変えると、平均はリセットされます。</p>
+</details>
+</div>
+
+<div class="card">
+<h2>影の二乗の平均（試した回数：<span id="n">0</span>回）</h2>
+<div id="bars"></div>
+<p class="big" id="sum"></p>
+</div>
+
+<div class="card">
+<h2>なぜ証明になるのか</h2>
+<div class="row"><button id="openPanel">証明の4ステップを読む</button></div>
+</div>
+</div>
+
+<footer>
+<p><a href="manual.html">使い方（マニュアル）</a></p>
+<p>不具合が出るかもしれません。実際にご使用の際に不具合がありましたらコメント欄からお知らせください。</p>
+</footer>
+</main>
+
+<div id="panel" role="dialog" aria-label="証明の4ステップ">
+<div class="inner">
+<h2>証明の4ステップ</h2>
+<ol>
+<li><b>影の二乗の平均は、長さの二乗に比例します。</b>同じ長さの矢印は回転で移り合うので、どの向きの影も平均は同じ。比例定数を <span class="v">k</span> とします。<b><span class="v">k</span> の値は求めません。</b>もし三角関数の公式から <span class="v">k</span> を出すと、それ自体が三平方の定理と同じ内容なので、証明がぐるぐる回ってしまいます（循環論法）。値は分からないまま、最後に両辺で消すのが鍵です。</li>
+<li><b>斜辺の影は、2辺の影の和です。</b>図で確かめられます。</li>
+<li><b>交差項の平均は0です。</b>直角の2辺では、鏡に映すと片方の影だけ符号が反転します。プラスのときとマイナスのときがちょうど打ち消し合うので、平均は0になります。</li>
+<li>よって <span class="v">k</span><span class="v">c</span><sup>2</sup> = <span class="v">k</span><span class="v">a</span><sup>2</sup> + <span class="v">k</span><span class="v">b</span><sup>2</sup>。両辺を <span class="v">k</span> で割れば <span class="v">a</span><sup>2</sup> + <span class="v">b</span><sup>2</sup> = <span class="v">c</span><sup>2</sup> です。</li>
+</ol>
+<p class="note">正直な範囲：材料（平均射影・ランダム射影）は積分幾何学・確率論で既知で、本質は内積を確率的に構成する証明です。この組み立てを三平方の定理の証明として提示した定番文献は調べた範囲では見当たりませんでしたが、教科書や講義ノートに名前なしに現れている可能性は否定できず、「未発見」とは断定しません。このラボは証明の仕組みを目で確かめるためのものです。</p>
+<div class="row"><button id="closePanel" class="pulse">実験にもどる</button></div>
+</div>
+</div>
+
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let theta=0.7,spinning=false,n=0,sa2=0,sb2=0,sc2=0,sx=0,drag=false,tried=false;
+const $=id=>document.getElementById(id);
+let AC=null;
+function beep(f){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0.22,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.001,AC.currentTime+0.28);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+0.3);}catch(e){}}
+function vals(){return{a:+$('sa').value,b:+$('sb').value}}
+function proj(a,b,t){const pa=a*Math.cos(t),pb=b*Math.sin(t);return{pa,pb,pc:pa+pb}}
+function addSample(t){const{a,b}=vals(),p=proj(a,b,t);n++;sa2+=p.pa*p.pa;sb2+=p.pb*p.pb;sc2+=p.pc*p.pc;sx+=2*p.pa*p.pb}
+function reset(){n=0;sa2=sb2=sc2=sx=0;draw()}
+function guide(msg){$('guide').textContent=msg}
+function draw(){
+ const{a,b}=vals();$('va').textContent=a;$('vb').textContent=b;
+ const p=proj(a,b,theta),c=Math.hypot(a,b);
+ ctx.clearRect(0,0,800,520);
+ const ox=180,oy=400,s=52;
+ const ux=Math.cos(theta),uy=-Math.sin(theta);
+ ctx.strokeStyle='#ffb300';ctx.lineWidth=3;ctx.setLineDash([8,6]);
+ ctx.beginPath();ctx.moveTo(ox-260*ux,oy-260*uy);ctx.lineTo(ox+430*ux,oy+430*uy);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#e65100';ctx.font='20px sans-serif';ctx.fillText('影の向き',ox+340*ux,oy+340*uy-12);
+ const Ax=ox+a*s,Ay=oy,Bx=Ax,By=oy-b*s;
+ ctx.lineWidth=7;ctx.lineCap='round';
+ ctx.strokeStyle='#ef5350';ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(Ax,Ay);ctx.stroke();
+ ctx.strokeStyle='#42a5f5';ctx.beginPath();ctx.moveTo(Ax,Ay);ctx.lineTo(Bx,By);ctx.stroke();
+ ctx.strokeStyle='#66bb6a';ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(Bx,By);ctx.stroke();
+ ctx.fillStyle='#263238';ctx.font='italic 26px "Times New Roman",Georgia,serif';
+ ctx.fillText('a',ox+a*s/2,oy+34);ctx.fillText('b',Ax+16,oy-b*s/2);ctx.fillText('c',ox+a*s/2-34,oy-b*s/2);
+ const p1x=ox+p.pa*s*ux,p1y=oy+p.pa*s*uy,p2x=ox+p.pc*s*ux,p2y=oy+p.pc*s*uy;
+ ctx.lineWidth=10;
+ ctx.strokeStyle='rgba(239,83,80,.6)';ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(p1x,p1y);ctx.stroke();
+ ctx.strokeStyle='rgba(66,165,245,.6)';ctx.beginPath();ctx.moveTo(p1x,p1y);ctx.lineTo(p2x,p2y);ctx.stroke();
+ ctx.fillStyle='#263238';ctx.beginPath();ctx.arc(p2x,p2y,8,0,7);ctx.fill();
+ ctx.beginPath();ctx.arc(ox+390*ux,oy+390*uy,16,0,7);ctx.fillStyle='#ffb300';ctx.fill();ctx.strokeStyle='#e65100';ctx.lineWidth=3;ctx.stroke();
+ $('now').innerHTML='いまの影： <span style="color:#c62828"><span class="v">a</span>の影 '+p.pa.toFixed(2)+'</span> ＋ <span style="color:#1565c0"><span class="v">b</span>の影 '+p.pb.toFixed(2)+'</span> ＝ <span style="color:#2e7d32"><span class="v">c</span>の影 '+p.pc.toFixed(2)+'</span>';
+ $('n').textContent=n;
+ const A=n?sa2/n:0,B=n?sb2/n:0,C=n?sc2/n:0,X=n?sx/n:0,max=Math.max(C,A+B,1);
+ const row=(label,v,cls,theory)=>'<div>'+label+'　<b>'+v.toFixed(2)+'</b>（理論値 '+theory.toFixed(2)+'）</div><div class="bar '+cls+'" style="width:'+(Math.max(0,v)/max*100)+'%"></div>';
+ $('bars').innerHTML=row('<span class="v">a</span>の影の二乗の平均',A,'ba',a*a/2)+row('<span class="v">b</span>の影の二乗の平均',B,'bb',b*b/2)+row('<span class="v">c</span>の影の二乗の平均',C,'bc',c*c/2)+row('交差項の平均',X,'bx',0);
+ $('sum').innerHTML=n?('<span class="v">a</span>の平均 '+A.toFixed(2)+' ＋ <span class="v">b</span>の平均 '+B.toFixed(2)+' ＋（交差項 '+X.toFixed(2)+'）＝ <b><span class="v">c</span>の平均 '+C.toFixed(2)+'</b>　→　回数を増やすと交差項は0に近づきます。'):'「ランダムに1000回試す」を押してみてください。';
+}
+$('sa').oninput=$('sb').oninput=()=>{reset();guide('辺を変えました。もう一度「ランダムに1000回試す」を押してみましょう。');$('rand').classList.add('pulse')};
+$('reset').onclick=()=>{reset();guide('平均をリセットしました。「ランダムに1000回試す」を押してみましょう。')};
+$('rand').onclick=()=>{for(let i=0;i<1000;i++)addSample(Math.random()*Math.PI*2);draw();beep(1318);tried=true;$('rand').classList.remove('pulse');guide(n>=3000?'平均が理論値に近づいてきました。交差項が0に近いことを確かめましょう。':'もう一度押すと、平均がもっと理論値に近づきます。')};
+$('spin').onclick=e=>{spinning=!spinning;e.target.textContent=spinning?'止める':'光の向きを回す';if(spinning){beep(1318);guide('光の向きが回っています。影の長さがどう変わるか見てみましょう。')}};
+setInterval(()=>{if(spinning){theta+=0.02;addSample(theta);draw()}},50);
+function setT(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*520/r.height;theta=Math.atan2(400-y,x-180);draw()}
+cv.addEventListener('pointerdown',e=>{drag=true;setT(e);guide('影は足し算できます。次は「ランダムに1000回試す」を押してみましょう。')});
+window.addEventListener('pointermove',e=>{if(drag)setT(e)});
+window.addEventListener('pointerup',()=>{drag=false});
+$('openPanel').onclick=()=>{$('panel').style.display='block';document.body.classList.add('panel-open')};
+$('closePanel').onclick=()=>{$('panel').style.display='none';document.body.classList.remove('panel-open')};
+draw();
+</script>
+</body>
+</html>
